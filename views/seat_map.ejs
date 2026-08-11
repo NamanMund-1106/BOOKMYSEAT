@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Select Seats | BookMySeat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <style>
+    body { padding-bottom: 90px !important; }
+    .seat-page-container { max-width: 960px; margin: 0 auto; padding: 30px 20px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .back-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--pink); text-decoration: none; font-weight: 600; font-size: 14px; }
+    .timer-badge { background: #ffebee; color: var(--pink); border: 1px solid #ffcdd2; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+
+    .show-header { margin-bottom: 24px; background: #fff; padding: 20px; border-radius: 12px; border: 1px solid var(--line); }
+    .show-header h2 { font-family: 'Playfair Display', serif; font-size: 28px; margin: 0 0 6px; }
+    .show-header p { color: var(--muted); margin: 0; font-size: 14px; }
+
+    .screen-indicator { text-align: center; color: #89919c; font-size: 11px; font-weight: 700; letter-spacing: 3px; border-top: 4px solid #cad3de; border-radius: 50%; width: 75%; margin: 25px auto; padding-top: 10px; }
+    .seats-container { max-width: 760px; margin: 24px auto; overflow-x: auto; padding: 10px; background: #fff; border-radius: 12px; border: 1px solid var(--line); padding: 24px; }
+    .seat-category-label { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #8b8985; margin: 18px 0 10px; text-transform: uppercase; border-bottom: 1px solid #f0ede8; padding-bottom: 4px; }
+    .seats { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; margin-bottom: 16px; }
+    .seat { height: 32px; border: 1px solid #adb5bd; color: #555; background: #fff; border-radius: 5px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all .15s; display: grid; place-items: center; }
+    .seat:hover:not(:disabled) { border-color: var(--pink); color: var(--pink); transform: scale(1.08); }
+    .seat.sel { background: var(--pink) !important; border-color: var(--pink) !important; color: #fff !important; font-weight: 700; }
+    .seat.sold, .seat.held { background: #e2e0dc !important; border-color: #d4d1cb !important; color: #a09e99 !important; cursor: not-allowed; }
+    
+    .seat-legend { display: flex; justify-content: center; gap: 24px; margin: 20px 0 10px; font-size: 12px; color: #666; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-box { width: 16px; height: 16px; border-radius: 3px; }
+    .legend-box.available { border: 1px solid #adb5bd; background: #fff; }
+    .legend-box.selected { background: var(--pink); }
+    .legend-box.occupied { background: #ddd; }
+
+    /* F&B Section */
+    .fnb-section { margin-top: 30px; background: #fff; border-radius: 12px; border: 1px solid var(--line); padding: 24px; }
+    .fnb-title { font-size: 18px; font-weight: 700; margin: 0 0 16px; display: flex; justify-content: space-between; align-items: center; }
+    .fnb-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .fnb-card { border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; justify-content: space-between; align-items: center; background: #faf9f6; }
+    .fnb-card h4 { margin: 0 0 4px; font-size: 14px; }
+    .fnb-card p { margin: 0; color: var(--muted); font-size: 12px; }
+    .fnb-price { font-weight: 700; color: var(--ink); font-size: 14px; margin-top: 6px; }
+    .fnb-ctrl { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 4px; }
+    .fnb-btn { border: 0; background: none; font-size: 16px; font-weight: 700; width: 26px; height: 26px; cursor: pointer; border-radius: 4px; display: grid; place-items: center; }
+    .fnb-btn:hover { background: #f0ede8; }
+
+    /* Checkout & Coupon Panel */
+    .summary-panel { margin-top: 30px; background: #fff; border-radius: 12px; border: 1px solid var(--line); padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); overflow: hidden; }
+    .coupon-box { display: flex; gap: 10px; margin-bottom: 20px; width: 100%; box-sizing: border-box; }
+    .coupon-input { flex: 1 1 auto; min-width: 0; width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; text-transform: uppercase; font-weight: 600; box-sizing: border-box; }
+    .coupon-btn { flex: 0 0 auto; flex-shrink: 0; white-space: nowrap; padding: 10px 18px; background: var(--ink); color: #fff; border: 0; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; transition: background 0.15s; }
+    .coupon-btn:hover { background: #333; }
+    .coupon-applied-tag { color: #2e7d32; background: #e8f5e9; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; margin-bottom: 14px; display: none; }
+
+    .price-breakdown { border-top: 1px dashed var(--line); padding-top: 16px; font-size: 14px; }
+    .breakdown-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #555; }
+    .breakdown-row span:last-child { font-weight: 700; color: #111; font-size: 15px; }
+    .breakdown-row.total { color: var(--ink); font-weight: 800; font-size: 18px; border-top: 2px solid var(--line); padding-top: 14px; margin-top: 14px; }
+    .breakdown-row.total span:last-child { font-size: 22px; color: var(--pink); font-weight: 900; }
+
+    .pay-btn { width: 100%; border: 0; border-radius: 10px; background: var(--pink); color: #fff; padding: 16px 20px; font-weight: 800; font-size: 16px; cursor: pointer; margin-top: 18px; box-shadow: 0 4px 14px rgba(248,68,100,0.35); transition: transform .15s, background .15s, box-shadow .15s; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .pay-btn:disabled { opacity: .45; cursor: not-allowed; background: #999; box-shadow: none; }
+    .pay-btn:hover:not(:disabled) { background: #e03352; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(248,68,100,0.45); }
+
+    /* Sticky Bottom Checkout Bar permanently visible */
+    .sticky-checkout-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 2px solid var(--line);
+      padding: 14px 24px;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 999;
+      backdrop-filter: blur(12px);
+    }
+    .sticky-info { display: flex; flex-direction: column; gap: 2px; }
+    .sticky-seats-label { font-size: 13px; color: #555; font-weight: 700; }
+    .sticky-price-total { font-size: 22px; font-weight: 900; color: var(--pink); }
+    .sticky-pay-btn {
+      background: var(--pink);
+      color: #ffffff;
+      border: 0;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(248, 68, 100, 0.4);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sticky-pay-btn:disabled {
+      background: #ccc;
+      color: #666;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.8;
+    }
+    .sticky-pay-btn:hover:not(:disabled) {
+      background: #e03352;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(248, 68, 100, 0.5);
+    }
+
+    @media(max-width: 768px) {
+      .fnb-grid { grid-template-columns: 1fr; }
+      .seats { grid-template-columns: repeat(8, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="BookMySeat home"><span class="brand-mark">B</span><span>bookmyseat</span></a>
+    <span style="margin-left:auto"></span>
+    <a class="signin" href="/booking/my-bookings/" style="text-decoration:none">My Bookings</a>
+  </header>
+
+  <div class="seat-page-container">
+    <div class="top-bar">
+      <a class="back-btn" href="/">← Back to Movies</a>
+      <div class="timer-badge">⏳ Hold Timer: <span id="holdCountdown">05:00</span></div>
+    </div>
+
+    <div class="show-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div>
+        <h2><%= show.movie.title %></h2>
+        <p>📍 <%= show.screen.theatre.name %> (<%= show.screen.name %>) · 📅 <%= show.formatted_date || show.date %> at ⏰ <%= show.formatted_time || show.start_time %></p>
+      </div>
+      <% if (show.movie.trailer_url) { %>
+        <button onclick="openSeatTrailerModal('<%= show.movie.trailer_url %>', '<%= show.movie.trailer_thumbnail %>', '<%= show.movie.title %>')" style="background:#fff;border:1px solid var(--pink);color:var(--pink);padding:8px 16px;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px">
+          ▶ Watch Trailer
+        </button>
+      <% } %>
+    </div>
+
+    <!-- TRAILER MODAL FOR SEAT PAGE -->
+    <dialog id="seatTrailerModal" class="modal">
+      <button class="close" onclick="document.getElementById('seatTrailerModal').close()" aria-label="Close">×</button>
+      <div style="padding:10px">
+        <h3 id="seatTrailerTitle" style="font-size:18px;margin:0 0 12px;color:#111">Official Trailer</h3>
+        <div id="seatTrailerBox" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden"></div>
+      </div>
+    </dialog>
+
+    <script>
+      function openSeatTrailerModal(trailerUrl, thumbnail, title) {
+        const dlg = document.getElementById('seatTrailerModal');
+        const box = document.getElementById('seatTrailerBox');
+        const titleEl = document.getElementById('seatTrailerTitle');
+        if (titleEl) titleEl.textContent = title + ' - Official Trailer';
+        if (box) {
+          box.innerHTML = `<iframe src="${trailerUrl}?autoplay=1" title="${title} Trailer" style="width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        }
+        if (dlg) dlg.showModal();
+      }
+    </script>
+
+    <div class="screen-indicator">ALL EYES THIS WAY</div>
+
+    <!-- SEAT MAP CONTAINER -->
+    <div class="seats-container">
+      <% 
+        const categories = {};
+        seats.forEach(seat => {
+          const cat = seat.category || 'Standard';
+          if (!categories[cat]) categories[cat] = [];
+          categories[cat].push(seat);
+        });
+      %>
+
+      <% Object.keys(categories).forEach(catName => { %>
+        <div class="seat-category-label"><%= catName %> - ₹<%= Math.round(show.base_price * (catName === 'Recliner' ? 2.0 : (catName === 'Platinum' ? 1.5 : (catName === 'Gold' ? 1.2 : 1.0)))) %></div>
+        <div class="seats">
+          <% categories[catName].forEach(seat => { %>
+            <button class="seat <%= seat.status === 'sold' ? 'sold' : (seat.status === 'held' ? 'held' : '') %>"
+                    <%= seat.status !== 'available' ? 'disabled' : '' %>
+                    data-seat-id="<%= seat.id %>"
+                    data-label="<%= seat.label %>"
+                    data-price="<%= Math.round(show.base_price * (catName === 'Recliner' ? 2.0 : (catName === 'Platinum' ? 1.5 : (catName === 'Gold' ? 1.2 : 1.0)))) %>"
+                    onclick="toggleSeat(this)"><%= seat.label %></button>
+          <% }); %>
+        </div>
+      <% }); %>
+
+      <div class="seat-legend">
+        <div class="legend-item"><span class="legend-box available"></span> Available</div>
+        <div class="legend-item"><span class="legend-box selected"></span> Selected</div>
+        <div class="legend-item"><span class="legend-box occupied"></span> Booked / Held</div>
+      </div>
+    </div>
+
+    <!-- FOOD & BEVERAGES ADD-ON -->
+    <div class="fnb-section">
+      <div class="fnb-title">
+        <span>🍿 Grab Food & Beverages</span>
+        <span style="font-size:12px;font-weight:normal;color:var(--muted)">Skip cinema queue</span>
+      </div>
+      <div class="fnb-grid">
+        <% if (foodItems && foodItems.length > 0) { %>
+          <% foodItems.forEach(function(fi) { %>
+            <div class="fnb-card">
+              <div>
+                <h4><%= fi.name %></h4>
+                <p><%= fi.desc %></p>
+                <div class="fnb-price">₹<%= fi.price %></div>
+              </div>
+              <div class="fnb-ctrl">
+                <button class="fnb-btn" onclick="updateFnbQty(<%= fi.id %>, -1)">-</button>
+                <span id="fnb-qty-<%= fi.id %>" style="font-weight:700;font-size:14px">0</span>
+                <button class="fnb-btn" onclick="updateFnbQty(<%= fi.id %>, 1)">+</button>
+              </div>
+            </div>
+          <% }); %>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- SUMMARY & COUPON SECTION -->
+    <div class="summary-panel">
+      <h3 style="margin:0 0 16px;font-size:18px;font-weight:700;color:#1a1a1a;display:flex;align-items:center;justify-content:space-between">
+        <span>Order Summary</span>
+        <span style="font-size:11px;font-weight:700;color:#2e7d32;background:#e8f5e9;padding:4px 10px;border-radius:12px;letter-spacing:0.3px">INSTANT CONFIRMATION</span>
+      </h3>
+
+      <div class="coupon-box">
+        <input type="text" id="couponInput" class="coupon-input" placeholder="PROMO CODE (E.G. BMS50)" />
+        <button class="coupon-btn" onclick="applyCoupon()">Apply</button>
+      </div>
+      <div id="couponAppliedTag" class="coupon-applied-tag"></div>
+
+      <div class="price-breakdown">
+        <div class="breakdown-row">
+          <span>Tickets Subtotal (<span id="ticketCountText">0 seats</span>)</span>
+          <span id="ticketsSubtotalText">₹0</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Food & Beverages</span>
+          <span id="fnbSubtotalText">₹0</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Convenience Fee & Taxes</span>
+          <span id="feeText">₹0</span>
+        </div>
+        <div class="breakdown-row" id="discountRow" style="display:none;color:#2e7d32;font-weight:600">
+          <span>Promo Discount</span>
+          <span id="discountText">-₹0</span>
+        </div>
+        <div class="breakdown-row total">
+          <span>Grand Total</span>
+          <span id="grandTotalText">₹0</span>
+        </div>
+      </div>
+
+      <button class="pay-btn" id="payBtn" disabled onclick="proceedToPay()">Select Seats to Proceed</button>
+    </div>
+  </div>
+
+  <!-- STICKY BOTTOM CHECKOUT BAR FOR QUICK BOOKING -->
+  <div class="sticky-checkout-bar" id="stickyCheckoutBar">
+    <div class="sticky-info">
+      <span class="sticky-seats-label" id="stickySeatsText">0 Seat(s) Selected</span>
+      <span class="sticky-price-total" id="stickyPriceText">₹0</span>
+    </div>
+    <button class="sticky-pay-btn" id="stickyPayBtn" onclick="proceedToPay()">🔒 Proceed to Pay</button>
+  </div>
+
+  <!-- PAYMENT SUCCESS / FAIL POPUP -->
+  <div id="paymentPopup" style="display:none;position:fixed;inset:0;background:rgba(16,17,26,0.75);z-index:99;place-items:center;">
+    <div style="background:#fff;border-radius:14px;padding:36px;max-width:380px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.3)">
+      <div id="popupIcon" style="font-size:48px;margin-bottom:12px"></div>
+      <h2 id="popupTitle" style="margin:0 0 10px;font-size:24px;font-family:'Playfair Display',serif"></h2>
+      <p id="popupMsg" style="color:#666;margin:0 0 16px;font-size:15px"></p>
+      <p id="popupTimer" style="font-size:13px;color:#999;font-weight:600"></p>
+    </div>
+  </div>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    const showId = <%= show.id %>;
+    const basePrice = <%= show.base_price %>;
+    const razorpayKeyId = "<%= razorpay_key_id || '' %>";
+    let chosenSeats = [];
+    let fnbQuantities = {};
+    let appliedCoupon = null;
+    let discountAmount = 0;
+
+    // Hold Countdown Timer
+    let timerSeconds = 300; // 5 minutes
+    const timerInterval = setInterval(() => {
+      timerSeconds--;
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('holdCountdown').textContent = `${m}:${s}`;
+      if (timerSeconds <= 0) {
+        clearInterval(timerInterval);
+        alert('Seat hold timer expired! Reloading seats...');
+        window.location.reload();
+      }
+    }, 1000);
+
+    function toggleSeat(el) {
+      const seatId = el.dataset.seatId;
+      if (el.classList.contains('sel')) {
+        releaseSeat(seatId, el);
+      } else {
+        if (chosenSeats.length >= 10) {
+          alert('Maximum 10 seats allowed per booking');
+          return;
+        }
+        holdSeat(seatId, el);
+      }
+    }
+
+    function holdSeat(seatId, el) {
+      fetch('/booking/hold-seat/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ show_id: showId, seat_id: seatId })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.error) { alert(data.error); return; }
+        el.classList.add('sel');
+        chosenSeats.push(seatId);
+        recalculateTotals();
+      })
+      .catch(err => console.error(err));
+    }
+
+    function releaseSeat(seatId, el) {
+      fetch('/booking/release-seat/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ show_id: showId, seat_id: seatId })
+      })
+      .then(() => {
+        el.classList.remove('sel');
+        chosenSeats = chosenSeats.filter(id => id !== seatId);
+        recalculateTotals();
+      })
+      .catch(err => console.error(err));
+    }
+
+    function updateFnbQty(id, change) {
+      const current = fnbQuantities[id] || 0;
+      const updated = Math.max(0, current + change);
+      fnbQuantities[id] = updated;
+      document.getElementById(`fnb-qty-${id}`).textContent = updated;
+      recalculateTotals();
+    }
+
+    function applyCoupon() {
+      const code = document.getElementById('couponInput').value.trim();
+      if (!code) return;
+
+      const ticketsSubtotal = getTicketsSubtotal();
+      fetch('/api/verify-coupon/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: code, amount: ticketsSubtotal + getFnbSubtotal() })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.error) {
+          alert(res.error);
+          return;
+        }
+        appliedCoupon = res.code;
+        discountAmount = res.discount;
+        const tag = document.getElementById('couponAppliedTag');
+        tag.style.display = 'block';
+        tag.textContent = `✓ Coupon '${res.code}' applied! Saved ₹${res.discount}`;
+        recalculateTotals();
+      });
+    }
+
+    function getTicketsSubtotal() {
+      let sub = 0;
+      chosenSeats.forEach(id => {
+        const el = document.querySelector(`[data-seat-id="${id}"]`);
+        if (el) sub += parseInt(el.dataset.price || basePrice, 10);
+      });
+      return sub;
+    }
+
+    function getFnbSubtotal() {
+      let sub = 0;
+      <% if (foodItems && foodItems.length > 0) { %>
+        <% foodItems.forEach(function(fi) { %>
+          sub += (fnbQuantities[<%= fi.id %>] || 0) * <%= fi.price %>;
+        <% }); %>
+      <% } %>
+      return sub;
+    }
+
+    function recalculateTotals() {
+      const ticketSubtotal = getTicketsSubtotal();
+      const fnbSubtotal = getFnbSubtotal();
+      const convenienceFee = chosenSeats.length ? 30 : 0;
+      let grand = ticketSubtotal + fnbSubtotal + convenienceFee - discountAmount;
+      grand = Math.max(0, grand);
+
+      document.getElementById('ticketCountText').textContent = chosenSeats.length ? `${chosenSeats.length} seat(s)` : '0 seats';
+      document.getElementById('ticketsSubtotalText').textContent = `₹${ticketSubtotal}`;
+      document.getElementById('fnbSubtotalText').textContent = `₹${fnbSubtotal}`;
+      document.getElementById('feeText').textContent = `₹${convenienceFee}`;
+
+      if (discountAmount > 0) {
+        document.getElementById('discountRow').style.display = 'flex';
+        document.getElementById('discountText').textContent = `-₹${discountAmount}`;
+      } else {
+        document.getElementById('discountRow').style.display = 'none';
+      }
+
+      document.getElementById('grandTotalText').textContent = `₹${grand}`;
+      const payBtn = document.getElementById('payBtn');
+      payBtn.disabled = !chosenSeats.length;
+      payBtn.innerHTML = chosenSeats.length ? `🔒 Proceed to Pay ₹${grand}` : 'Select Seats to Proceed';
+
+      // Update sticky bottom checkout bar (always visible)
+      const stickyBar = document.getElementById('stickyCheckoutBar');
+      const stickySeatsText = document.getElementById('stickySeatsText');
+      const stickyPriceText = document.getElementById('stickyPriceText');
+      const stickyPayBtn = document.getElementById('stickyPayBtn');
+      if (stickyBar) {
+        stickyBar.style.display = 'flex';
+        if (chosenSeats.length > 0) {
+          stickySeatsText.textContent = `${chosenSeats.length} Seat(s) Selected`;
+          stickyPriceText.textContent = `₹${grand}`;
+          stickyPayBtn.disabled = false;
+          stickyPayBtn.innerHTML = `🔒 Proceed to Pay ₹${grand}`;
+        } else {
+          stickySeatsText.textContent = '0 Seat(s) Selected';
+          stickyPriceText.textContent = '₹0';
+          stickyPayBtn.disabled = true;
+          stickyPayBtn.innerHTML = 'Select Seats to Proceed';
+        }
+      }
+    }
+
+    function proceedToPay() {
+      const payBtn = document.getElementById('payBtn');
+      const stickyPayBtn = document.getElementById('stickyPayBtn');
+      if (payBtn) {
+        payBtn.disabled = true;
+        payBtn.textContent = 'Processing...';
+      }
+      if (stickyPayBtn) {
+        stickyPayBtn.disabled = true;
+        stickyPayBtn.textContent = 'Processing...';
+      }
+
+      const foodPayload = [];
+      Object.keys(fnbQuantities).forEach(id => {
+        if (fnbQuantities[id] > 0) {
+          foodPayload.push({ id: parseInt(id, 10), qty: fnbQuantities[id] });
+        }
+      });
+
+      fetch('/booking/create-order/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          show_id: showId,
+          seat_ids: chosenSeats,
+          food_items: foodPayload,
+          coupon_code: appliedCoupon
+        })
+      })
+      .then(r => r.json())
+      .then(order => {
+        if (order.error) {
+          alert(order.error);
+          payBtn.disabled = false;
+          recalculateTotals();
+          return;
+        }
+
+        if (!razorpayKeyId || typeof Razorpay === 'undefined') {
+          // Development / Preview direct fallback verification
+          setTimeout(() => {
+            fetch('/booking/verify-payment/', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                razorpay_order_id: order.order_id,
+                razorpay_payment_id: 'pay_sim_' + Math.random().toString(36).substring(2, 9),
+                razorpay_signature: 'simulated_valid_signature'
+              })
+            })
+            .then(r => r.json())
+            .then(result => {
+              showPaymentPopup(result.verified, result.booking_id);
+            });
+          }, 800);
+          return;
+        }
+
+        const rzp = new Razorpay({
+          key: razorpayKeyId,
+          order_id: order.order_id,
+          amount: order.amount,
+          currency: order.currency,
+          name: 'BookMySeat',
+          description: 'Movie & F&B Ticket Order',
+          handler: function (payment) {
+            fetch('/booking/verify-payment/', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                razorpay_order_id: payment.razorpay_order_id,
+                razorpay_payment_id: payment.razorpay_payment_id,
+                razorpay_signature: payment.razorpay_signature
+              })
+            })
+            .then(r => r.json())
+            .then(result => {
+              showPaymentPopup(result.verified, result.booking_id);
+            });
+          },
+          theme: { color: '#ff5774' }
+        });
+        rzp.on('payment.failed', function () {
+          showPaymentPopup(false, null);
+        });
+        rzp.open();
+      })
+      .catch(err => {
+        console.error(err);
+        alert('An error occurred during payment processing.');
+        payBtn.disabled = false;
+        recalculateTotals();
+      });
+    }
+
+    function showPaymentPopup(success, bookingId) {
+      const popup = document.getElementById('paymentPopup');
+      const icon = document.getElementById('popupIcon');
+      const title = document.getElementById('popupTitle');
+      const msg = document.getElementById('popupMsg');
+      const timer = document.getElementById('popupTimer');
+
+      popup.style.display = 'grid';
+
+      if (success) {
+        icon.textContent = '🎟️';
+        title.textContent = 'Ticket Confirmed!';
+        msg.textContent = 'Your movie seats and snacks have been reserved successfully.';
+      } else {
+        icon.textContent = '✕';
+        title.textContent = 'Payment Failed';
+        msg.textContent = 'Payment could not be completed. Please try again.';
+      }
+
+      let seconds = 3;
+      timer.textContent = `Redirecting in ${seconds}s...`;
+      const interval = setInterval(() => {
+        seconds -= 1;
+        timer.textContent = `Redirecting in ${seconds}s...`;
+        if (seconds <= 0) {
+          clearInterval(interval);
+          if (success) {
+            window.location.href = `/booking/confirmation/${bookingId}/`;
+          } else {
+            window.location.reload();
+          }
+        }
+      }, 1000);
+    }
+  </script>
+</body>
+</html>
+

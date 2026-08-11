@@ -1,0 +1,6 @@
+{
+  "name": "BookMySeat",
+  "description": "Discover films and reserve your movie seats with real-time seat selection and booking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

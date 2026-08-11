@@ -1,0 +1,18 @@
+{
+  "name": "bookmyseat",
+  "version": "1.0.0",
+  "description": "BookMySeat movie ticket booking app migrated to Node.js / Express + EJS",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "node --check server.js",
+    "lint": "node --check server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2"
+  }
+}

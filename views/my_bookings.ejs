@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookings | BookMySeat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <style>
+    .content{max-width:960px;margin:0 auto;padding:40px 20px}
+    .booking-card{background:#fff;border-radius:10px;border:1px solid #e4e1db;padding:20px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+    .booking-info h3{margin:0 0 6px;font-size:18px}
+    .booking-info p{margin:2px 0;color:var(--muted);font-size:14px}
+    .booking-meta{text-align:right}
+    .booking-amount{font-size:20px;font-weight:700;margin-bottom:4px}
+    .badge{display:inline-block;padding:4px 10px;border-radius:14px;font-size:12px;font-weight:700}
+    .badge-confirmed{background:#e8f5e9;color:#2e7d32}
+    .badge-pending{background:#fff3e0;color:#e65100}
+    .badge-failed{background:#ffebee;color:#c62828}
+    .empty-state{text-align:center;padding:60px 20px;background:#fff;border-radius:12px;border:1px solid #e4e1db}
+    .empty-state h3{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:8px}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="BookMySeat home"><span class="brand-mark">B</span><span>bookmyseat</span></a>
+    <span style="margin-left:auto"></span>
+    <a class="signin" href="/" style="text-decoration:none">Browse Movies</a>
+  </header>
+
+  <div class="content">
+    <div class="section-heading" style="margin-bottom:28px">
+      <div>
+        <p class="eyebrow dark">YOUR TICKETS</p>
+        <h2 style="font-family:'Playfair Display',serif;font-size:36px">My Bookings</h2>
+      </div>
+      <a href="/" style="color:var(--pink,#ff5774);text-decoration:none;font-weight:700">Explore Movies →</a>
+    </div>
+
+    <% if (bookings && bookings.length > 0) { %>
+      <div class="bookings-list">
+        <% bookings.forEach(function(b) { %>
+          <div class="booking-card">
+            <div class="booking-info">
+              <h3><%= b.show.movie.title %></h3>
+              <p><strong>Theatre:</strong> <%= b.show.screen.theatre.name %> (<%= b.show.screen.name %>)</p>
+              <p><strong>Showtime:</strong> <%= b.show.formatted_date || b.show.date %> · <%= b.show.formatted_time || b.show.start_time %></p>
+              <p><strong>Seats:</strong> <%= b.seats.map(s => s.row_label + s.number).join(', ') %></p>
+              <p style="font-size:12px;color:#999;margin-top:6px">Booking #<%= b.id %> · <%= new Date(b.created_at).toLocaleString() %></p>
+            </div>
+            <div class="booking-meta">
+              <div class="booking-amount">₹<%= b.total_amount %></div>
+              <div><span class="badge badge-<%= b.status %>"><%= b.status.charAt(0).toUpperCase() + b.status.slice(1) %></span></div>
+              <div style="margin-top:12px">
+                <a href="/booking/confirmation/<%= b.id %>/" style="color:var(--pink,#ff5774);font-size:13px;font-weight:600;text-decoration:none">View Ticket →</a>
+              </div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <div style="font-size:44px;margin-bottom:12px">🎬</div>
+        <h3>No bookings yet</h3>
+        <p style="color:var(--muted);max-width:380px;margin:0 auto 20px">You haven't reserved any movie tickets yet. Pick a movie and book your favorite seats!</p>
+        <a class="button button-dark" href="/" style="display:inline-flex">Browse Now Playing <span>→</span></a>
+      </div>
+    <% } %>
+  </div>
+</body>
+</html>

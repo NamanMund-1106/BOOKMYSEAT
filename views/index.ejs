@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BookMySeat — Book movie tickets, showtimes, events, plays and concerts online." />
+  <title>Movie Tickets, Plays, Sports, Events & Cinemas | BookMySeat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+
+  <!-- FLOATING UTILITY WIDGET -->
+  <aside class="floating-widget" aria-label="Quick utilities">
+    <button class="widget-btn" title="Notifications" onclick="showToast('No new notifications')">🔔</button>
+    <button class="widget-btn" title="Offers & Discounts" onclick="showToast('Checking bank offers...')">🧾</button>
+    <button class="widget-btn" title="Saved Movies" onclick="showToast('Your wishlist is empty')">❤️</button>
+    <button class="widget-btn" title="Get App" onclick="showToast('BookMySeat app download link sent!')">📱</button>
+  </aside>
+
+  <!-- SITE HEADER -->
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="BookMySeat Home">
+      <span class="brand-mark">bms</span>
+      <span>bookmyseat</span>
+    </a>
+
+    <div class="search-container">
+      <div class="search">
+        <span style="color:#888;font-size:14px">🔍</span>
+        <input id="searchInput" placeholder="Search for Movies, Events, Plays, Sports and Activities" autocomplete="off" />
+      </div>
+      <div id="searchDropdown" class="search-dropdown" style="display:none"></div>
+    </div>
+
+    <button class="location" id="cityButton" aria-label="Select city">
+      <span id="cityName">Mumbai</span> <span>▾</span>
+    </button>
+
+    <div class="user-menu">
+      <button class="signin" id="signInBtn" onclick="openSigninDialog()">Sign in</button>
+    </div>
+  </header>
+
+  <!-- NAVIGATION BAR -->
+  <nav class="nav" aria-label="Secondary navigation">
+    <a class="active" href="#movies">Movies</a>
+    <a href="#stream">Stream</a>
+    <a href="#events">Events</a>
+    <a href="#plays">Plays</a>
+    <a href="#sports">Sports</a>
+    <a href="#activities">Activities</a>
+    <span></span>
+    <a href="#listyourshow">ListYourShow</a>
+    <a href="#corporates">Corporates</a>
+    <a href="#offers">Offers</a>
+    <a href="#giftcards">Gift Cards</a>
+    <a class="nav-mybookings" href="/booking/my-bookings/">🎟️ My Bookings</a>
+  </nav>
+
+  <main>
+    <!-- HERO PROMO CAROUSEL -->
+    <section class="hero-carousel">
+      <button class="carousel-arrow left" onclick="showToast('Previous offer')">❮</button>
+      <div class="carousel-slide" style="background: linear-gradient(135deg, #101522 0%, #1c253b 60%, #311b92 100%);">
+        <div class="hero-copy">
+          <p style="color:#ff4081;font-weight:800;font-size:12px;letter-spacing:1px;margin:0 0 8px">NOW SHOWING IN THEATRES</p>
+          <h1>Spider-Man: Brand New Day</h1>
+          <p>Book tickets now for IMAX 3D, 4DX, and 2D shows across all major cinemas in your city.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="signin" style="font-size:14px;padding:10px 24px" onclick="openBooking(1)">🎟️ Book Tickets</button>
+            <button style="font-size:14px;padding:10px 20px;background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.4);border-radius:4px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px" onclick="playTrailer('Spider-Man: Brand New Day', 'https://youtu.be/tLeBDumanoc')">
+              <span style="color:#ff0000;font-size:16px">▶</span> Watch Trailer
+            </button>
+          </div>
+        </div>
+      </div>
+      <button class="carousel-arrow right" onclick="showToast('Next offer')">❯</button>
+    </section>
+
+    <!-- RECOMMENDED MOVIES SECTION -->
+    <section class="content" id="movies">
+      <div class="section-heading">
+        <h2>Recommended Movies</h2>
+        <a href="#movies" id="seeAllMoviesBtn">See All ›</a>
+      </div>
+
+      <div class="chips" id="genreChips">
+        <button class="chip selected" data-genre="All">All</button>
+        <button class="chip" data-genre="Horror">Horror</button>
+        <button class="chip" data-genre="Action">Action</button>
+        <button class="chip" data-genre="Comedy">Comedy</button>
+        <button class="chip" data-genre="Sci-Fi">Sci-Fi</button>
+        <button class="chip" data-genre="Drama">Drama</button>
+        <button class="chip" data-genre="Thriller">Thriller</button>
+        <button class="chip" data-genre="Animation">Animation</button>
+      </div>
+
+      <div class="movie-grid" id="movieGrid">
+        <% if (movies && movies.length > 0) { %>
+          <% movies.forEach(function(movie) { %>
+            <article class="movie-card" onclick="openMovieDetails(<%= movie.id %>)">
+              <div class="movie-poster-wrap">
+                <div class="poster-bg" style="<%= movie.poster ? 'background-image:url(' + movie.poster + ');' : ('background:' + (movie.gradient || 'linear-gradient(145deg, #1e1b4b, #3b0764 60%, #ea580c)')) %>">
+                  <% if (!movie.poster) { %><span><%= movie.title %></span><% } %>
+                </div>
+                <div style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.7);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:12px;backdrop-filter:blur(4px);display:flex;align-items:center;gap:3px">
+                  <span style="color:#f84464">▶</span> Trailer
+                </div>
+                <div class="poster-overlay-bar">
+                  <% if (movie.rating_type === 'like') { %>
+                    <span class="rating-like">👍</span>
+                    <span><%= movie.average_rating %></span>
+                  <% } else { %>
+                    <span class="rating-star">★</span>
+                    <span><%= movie.average_rating %>/10</span>
+                    <span class="votes-count"><%= movie.votes_count %></span>
+                  <% } %>
+                </div>
+              </div>
+              <div class="movie-info">
+                <h3 class="movie-title-text"><%= movie.title %></h3>
+                <p class="movie-genre-text"><%= movie.genres.map(g => typeof g === 'object' ? g.name : g).join('/') %></p>
+              </div>
+            </article>
+          <% }); %>
+        <% } %>
+      </div>
+    </section>
+
+    <!-- BOOKMYSHOW STREAM BANNER STRIP -->
+    <section class="stream-banner-strip">
+      <div class="stream-banner-card">
+        <div class="stream-logo-text">book<span>my</span>seat STREAM</div>
+        <div class="stream-tagline">Endless Entertainment Anytime. Anywhere!</div>
+      </div>
+    </section>
+
+    <!-- LIVE EVENTS SECTION -->
+    <section class="content" id="events">
+      <div class="section-heading">
+        <h2>The Best Of Live Events</h2>
+      </div>
+      <div class="movie-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <% if (events && events.length > 0) { %>
+          <% events.forEach(function(evt) { %>
+            <div class="movie-card" onclick="openEventBooking(<%= evt.id %>)">
+              <div class="movie-poster-wrap" style="aspect-ratio: 16/10; background: <%= evt.gradient %>">
+                <div class="poster-bg" style="font-size:16px;padding:12px;align-items:flex-end;justify-content:flex-start;text-align:left">
+                  <div>
+                    <span style="background:var(--bms-red);color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:800"><%= evt.type %></span>
+                    <div style="font-size:16px;font-weight:800;margin-top:4px"><%= evt.title %></div>
+                  </div>
+                </div>
+              </div>
+              <div class="movie-info">
+                <h3 class="movie-title-text"><%= evt.location %></h3>
+                <p class="movie-genre-text">📅 <%= evt.date %> · From ₹<%= evt.price %></p>
+              </div>
+            </div>
+          <% }); %>
+        <% } %>
+      </div>
+    </section>
+
+  </main>
+
+  <footer style="background:#2b3148;color:#a0aabf;padding:40px max(4vw,24px);margin-top:60px;font-size:13px">
+    <div style="max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px">
+      <div class="brand" style="color:#fff">
+        <span class="brand-mark">bms</span>
+        <span style="color:#fff">bookmyseat</span>
+      </div>
+      <p style="margin:0">Copyright 2026 © BookMySeat Entertainment Ltd. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- MODALS -->
+
+  <!-- YOUTUBE TRAILER MODAL -->
+  <dialog id="trailerModal" class="modal trailer-modal">
+    <div class="trailer-header">
+      <h3 id="trailerTitle" style="margin:0;font-size:16px;color:#fff;font-weight:700;display:flex;align-items:center;gap:8px">
+        <span style="color:#ff0000">▶</span> <span>Official Trailer</span>
+      </h3>
+      <button class="close trailer-close" onclick="closeTrailerModal()" aria-label="Close Trailer">×</button>
+    </div>
+    <div class="trailer-iframe-wrapper" id="trailerIframeContainer"></div>
+  </dialog>
+
+  <!-- MOVIE DETAILS MODAL -->
+  <dialog id="movieModal" class="modal">
+    <button class="close" data-close aria-label="Close">×</button>
+    <div id="movieModalContent"></div>
+  </dialog>
+
+  <!-- SHOWTIME SELECTION MODAL -->
+  <dialog id="bookingDialog" class="modal">
+    <button class="close" data-close aria-label="Close">×</button>
+    <div id="bookingContent"></div>
+  </dialog>
+
+  <!-- CITY SELECTION MODAL -->
+  <dialog id="cityDialog" class="modal">
+    <button class="close" data-close aria-label="Close">×</button>
+    <h3 style="margin:0 0 16px;font-size:18px">Choose your city</h3>
+    <div class="cities" id="cities"></div>
+  </dialog>
+
+  <!-- SIGN IN MODAL -->
+  <dialog id="signinDialog" class="modal">
+    <button class="close" data-close aria-label="Close">×</button>
+    <h3 style="margin:0 0 8px;font-size:20px">Get Started with BookMySeat</h3>
+    <p style="color:#666;font-size:13px;margin:0 0 20px">Sign in to unlock offers, manage bookings & seat reservations.</p>
+    <form onsubmit="event.preventDefault(); showToast('Signed in successfully!'); document.getElementById('signinDialog').close();">
+      <input type="text" placeholder="Enter Mobile Number or Email" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;margin-bottom:16px;font-size:14px" required />
+      <button type="submit" class="signin" style="width:100%;padding:12px;font-size:14px">Continue</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
