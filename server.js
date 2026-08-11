@@ -28,10 +28,10 @@ function getRazorpay() {
 
 // Set EJS as view engine
 app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
+app.set('views', path.join(process.cwd(), 'views'));
 
 // Serve static assets
-app.use('/static', express.static(path.join(__dirname, 'static')));
+app.use('/static', express.static(path.join(process.cwd(), 'static')));
 
 // In-Memory Database for BookMySeat (BookMyShow Clone)
 const db = {
