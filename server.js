@@ -1049,8 +1049,13 @@ app.get('/booking/my-bookings/', (req, res) => {
   res.render('my_bookings', { bookings: db.bookings });
 });
 
-// Start Server
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`BookMySeat Server running on http://0.0.0.0:${PORT}`);
-});
+// Export app for serverless platforms like Vercel
+export default app;
+
+// Start Server if running directly
+if (!process.env.VERCEL) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`BookMySeat Server running on http://0.0.0.0:${PORT}`);
+  });
+}
 
